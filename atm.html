@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ATM Simulation</title>
+    <style>
+        body { font-family: Arial; text-align: center; background: #222; color: #0f0; }
+        .box { border: 2px solid #0f0; padding: 20px; width: 300px; margin: auto; }
+        button { margin: 5px; padding: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h2>🏧 ATM</h2>
+    <p id="output">Enter PIN</p>
+    <input type="password" id="pin"><br><br>
+
+    <button onclick="login()">Login</button><br><br>
+
+    <button onclick="deposit()">Deposit</button>
+    <button onclick="withdraw()">Withdraw</button>
+    <button onclick="balance()">Balance</button>
+</div>
+
+<script>
+// 🔹 Base Class
+class BankAccount {
+    constructor(balance) {
+        this.balance = balance;
+    }
+
+    deposit(amount) {
+        this.balance += amount;
+        return "Deposited " + amount;
+    }
+
+    withdraw(amount) {
+        if (amount > this.balance) return "Insufficient Balance";
+        this.balance -= amount;
+        return "Withdrawn " + amount;
+    }
+}
+
+// 🔹 Savings Account
+class SavingsAccount extends BankAccount {
+    withdraw(amount) {
+        if (this.balance - amount < 500)
+            return "Maintain Minimum Balance (500)";
+        return super.withdraw(amount);
+    }
+}
+
+// 🔹 Current Account
+class CurrentAccount extends BankAccount {
+    withdraw(amount) {
+        if (this.balance - amount < -1000)
+            return "Overdraft Limit Reached";
+        this.balance -= amount;
+        return "Withdrawn " + amount;
+    }
+}
+
+// 🔹 Polymorphism
+let account = new SavingsAccount(1000);
+let isLogin = false;
+
+function login() {
+    let pin = document.getElementById("pin").value;
+    if (pin === "1234") {
+        isLogin = true;
+        show("Login Successful");
+    } else {
+        show("Wrong PIN");
+    }
+}
+
+function deposit() {
+    if (!isLogin) return show("Login First");
+    let amt = prompt("Enter amount:");
+    show(account.deposit(Number(amt)));
+}
+
+function withdraw() {
+    if (!isLogin) return show("Login First");
+    let amt = prompt("Enter amount:");
+    show(account.withdraw(Number(amt)));
+}
+
+function balance() {
+    if (!isLogin) return show("Login First");
+    show("Balance: " + account.balance);
+}
+
+function show(msg) {
+    document.getElementById("output").innerText = msg;
+}
+</script>
+
+</body>
+</html>
